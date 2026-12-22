@@ -42,6 +42,7 @@ export default function Exams() {
     domainFilter?: DomainId;
     items: Question[];
     answers: Record<string, string[]>;
+    confidenceMap: Record<string, 'sure' | 'guess'>;
     flagged: string[];
     idx: number;
     timeLeftSec: number;
@@ -104,6 +105,7 @@ export default function Exams() {
       domainFilter: domainId,
       items,
       answers: {},
+      confidenceMap: {},
       flagged: [],
       idx: 0,
       timeLeftSec: durationSec,
@@ -140,6 +142,7 @@ export default function Exams() {
           subtopic: q.subtopic,
           selectedIds: sel,
           correct: isCorrect,
+          confidence: session.confidenceMap[q.id],
           source: session.mode === 'full' ? 'exam' : 'quiz',
         },
         false,
@@ -157,6 +160,7 @@ export default function Exams() {
       title: session.title,
       questionIds: session.items.map((q) => q.id),
       answers: session.answers,
+      confidenceMap: session.confidenceMap,
       flaggedIds: session.flagged,
       totalQuestions,
       correctCount,
@@ -186,6 +190,17 @@ export default function Exams() {
       if (!q) return false;
       const sel = result.answers[qId] ?? [];
       return !(sel.length === q.correctIds.length && q.correctIds.every((id) => sel.includes(id)));
+    });
+  }, [result, questions]);
+
+  const resultLuckyGuessIds = useMemo(() => {
+    if (!result?.confidenceMap) return [];
+    return result.questionIds.filter((qId) => {
+      if (result.confidenceMap?.[qId] !== 'guess') return false;
+      const q = questions.find((item) => item.id === qId);
+      if (!q) return false;
+      const sel = result.answers[qId] ?? [];
+      return sel.length === q.correctIds.length && q.correctIds.every((id) => sel.includes(id));
     });
   }, [result, questions]);
 
@@ -241,6 +256,14 @@ export default function Exams() {
               }
               revealed={false}
               examMode
+              confidence={session.confidenceMap[q.id]}
+              onChangeConfidence={(level) =>
+                setSession((prev) =>
+                  prev
+                    ? { ...prev, confidenceMap: { ...prev.confidenceMap, [q.id]: level } }
+                    : null,
+                )
+              }
               flagged={session.flagged.includes(q.id)}
               onToggleFlag={() =>
                 setSession((prev) => {
@@ -405,21 +428,23 @@ export default function Exams() {
           </div>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            {resultMissedIds.length > 0 && (
+            {(resultMissedIds.length > 0 || resultLuckyGuessIds.length > 0) && (
               <button
                 onClick={() => {
-                  const added = addMissedQuestionsToCards(resultMissedIds);
+                  const targets = Array.from(new Set([...resultMissedIds, ...resultLuckyGuessIds]));
+                  const added = addMissedQuestionsToCards(targets);
                   setCardsToast(
                     added > 0
-                      ? `Added ${added} missed question${added === 1 ? '' : 's'} to your flashcard queue.`
-                      : 'All missed questions are already queued in Flashcards.',
+                      ? `Added ${added} item${added === 1 ? '' : 's'} (missed + lucky guesses) to your flashcard queue.`
+                      : 'All missed and lucky-guess questions are already queued in Flashcards.',
                   );
                 }}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold"
                 style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
               >
                 <Layers className="w-4 h-4" />
-                Send {resultMissedIds.length} missed to flashcards
+                Send {resultMissedIds.length} missed
+                {resultLuckyGuessIds.length > 0 ? ` + ${resultLuckyGuessIds.length} guesses` : ''} to flashcards
               </button>
             )}
             <button
@@ -456,6 +481,7 @@ export default function Exams() {
                   total={result.questionIds.length}
                   selectedIds={result.answers[q.id] ?? []}
                   onChangeSelection={() => {}}
+                  confidence={result.confidenceMap?.[q.id]}
                   revealed
                   examMode
                 />

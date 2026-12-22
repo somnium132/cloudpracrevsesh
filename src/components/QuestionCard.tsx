@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Flag, Lightbulb, XCircle } from 'lucide-react';
+import { CheckCircle2, Flag, Lightbulb, Sparkles, XCircle } from 'lucide-react';
 import { DOMAIN_MAP } from '../data/domains';
+import { explainQuestionWithAI } from '../engine/aiExplainer';
+import { useStudy } from '../store/useStudyStore';
 import type { Question } from '../types/study';
 
 interface QuestionCardProps {
@@ -14,6 +16,8 @@ interface QuestionCardProps {
   onNext?: () => void;
   flagged?: boolean;
   onToggleFlag?: () => void;
+  confidence?: 'sure' | 'guess';
+  onChangeConfidence?: (c: 'sure' | 'guess') => void;
   showEliminate?: boolean;
   submitLabel?: string;
   nextLabel?: string;
@@ -31,20 +35,49 @@ export default function QuestionCard({
   onNext,
   flagged = false,
   onToggleFlag,
+  confidence,
+  onChangeConfidence,
   showEliminate = true,
   submitLabel = 'Check answer',
   nextLabel = 'Next question',
   examMode = false,
 }: QuestionCardProps) {
+  const { state } = useStudy();
   const [eliminated, setEliminated] = useState<string[]>([]);
+  const [aiNote, setAiNote] = useState<string | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
   const domain = DOMAIN_MAP[question.domainId];
   const isMulti = Boolean(question.multiSelect);
   const requiredCount = question.selectCount ?? (isMulti ? 2 : 1);
+  const hasAiKey = Boolean(state.preferences.aiApiKeyPlaceholder?.trim());
 
-  // Reset eliminated choices on new question
+  // Reset eliminated choices and AI notes on new question
   useEffect(() => {
     setEliminated([]);
+    setAiNote(null);
+    setAiError(null);
   }, [question.id]);
+
+  const askAi = async (style: 'eli5' | 'trap') => {
+    setAiBusy(true);
+    setAiError(null);
+    try {
+      const text = await explainQuestionWithAI(
+        question,
+        {
+          provider: state.preferences.aiProvider ?? 'gemini',
+          apiKey: state.preferences.aiApiKeyPlaceholder ?? '',
+        },
+        style,
+      );
+      setAiNote(text);
+    } catch (err) {
+      setAiError(err instanceof Error ? err.message : 'AI explanation failed.');
+    } finally {
+      setAiBusy(false);
+    }
+  };
 
   const toggleOption = (id: string) => {
     if (revealed) return;
@@ -231,6 +264,33 @@ export default function QuestionCard({
         })}
       </div>
 
+      {/* Confidence tagging (Sure vs Guess) */}
+      {!revealed && onChangeConfidence && (
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-muted mr-1">Confidence:</span>
+          {(['sure', 'guess'] as const).map((level) => {
+            const active = confidence === level;
+            const color = level === 'sure' ? 'var(--pass)' : 'var(--accent-bright)';
+            const bg = level === 'sure' ? 'var(--pass-soft)' : 'var(--accent-soft)';
+            return (
+              <button
+                key={level}
+                type="button"
+                onClick={() => onChangeConfidence(level)}
+                className="px-3 py-1 rounded-lg border font-medium transition-colors"
+                style={{
+                  borderColor: active ? color : 'var(--border)',
+                  backgroundColor: active ? bg : 'transparent',
+                  color: active ? color : 'var(--text-secondary)',
+                }}
+              >
+                {level === 'sure' ? 'Sure' : 'Guess'}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* Feedback box */}
       {revealed && (
         <div
@@ -240,17 +300,40 @@ export default function QuestionCard({
             borderColor: isCorrectAnswer ? 'var(--pass)' : 'var(--gap)',
           }}
         >
-          <div className="flex items-center gap-2 font-semibold text-sm mb-1.5 text-primary">
-            {isCorrectAnswer ? (
-              <>
-                <CheckCircle2 className="w-4 h-4" style={{ color: 'var(--pass)' }} />
-                Correct
-              </>
-            ) : (
-              <>
-                <XCircle className="w-4 h-4" style={{ color: 'var(--gap)' }} />
-                Not quite — added to your review flashcards
-              </>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <div className="flex items-center gap-2 font-semibold text-sm text-primary">
+              {isCorrectAnswer ? (
+                <>
+                  <CheckCircle2 className="w-4 h-4" style={{ color: 'var(--pass)' }} />
+                  {confidence === 'guess' ? 'Correct (marked as Guess)' : 'Correct'}
+                </>
+              ) : (
+                <>
+                  <XCircle className="w-4 h-4" style={{ color: 'var(--gap)' }} />
+                  Not quite — added to your review flashcards
+                </>
+              )}
+            </div>
+            {hasAiKey && (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={aiBusy}
+                  onClick={() => askAi('eli5')}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border border-line text-primary hover:border-[var(--accent)] disabled:opacity-50"
+                >
+                  <Sparkles className="w-3 h-3" style={{ color: 'var(--accent)' }} />
+                  {aiBusy ? 'Thinking…' : 'Explain simply'}
+                </button>
+                <button
+                  type="button"
+                  disabled={aiBusy}
+                  onClick={() => askAi('trap')}
+                  className="px-2.5 py-1 rounded-md text-[11px] font-medium border border-line text-secondary hover:text-primary disabled:opacity-50"
+                >
+                  Trap hook
+                </button>
+              </div>
             )}
           </div>
           <p className="text-sm leading-relaxed text-secondary max-w-[70ch]">{question.explanation}</p>
@@ -258,6 +341,23 @@ export default function QuestionCard({
             <div className="mt-3 flex items-start gap-2 text-xs text-primary">
               <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--accent)' }} />
               <span>Exam tip: {question.examTip}</span>
+            </div>
+          )}
+          {aiError && (
+            <p className="mt-2.5 text-xs" style={{ color: 'var(--gap)' }}>
+              {aiError}
+            </p>
+          )}
+          {aiNote && (
+            <div
+              className="mt-3 rounded-lg p-3 text-xs sm:text-sm leading-relaxed text-primary border whitespace-pre-line"
+              style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+            >
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold mb-1" style={{ color: 'var(--accent-bright)' }}>
+                <Sparkles className="w-3 h-3" />
+                AI Tutor
+              </div>
+              <div>{aiNote}</div>
             </div>
           )}
         </div>

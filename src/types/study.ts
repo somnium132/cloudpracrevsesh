@@ -86,6 +86,7 @@ export interface QuestionAttempt {
   subtopic: string;
   selectedIds: string[];
   correct: boolean;
+  confidence?: 'sure' | 'guess';
   answeredAt: string;
   source: 'diagnostic' | 'session' | 'quiz' | 'exam' | 'lesson';
 }
@@ -97,6 +98,7 @@ export interface ExamAttempt {
   title: string;
   questionIds: string[];
   answers: Record<string, string[]>;
+  confidenceMap?: Record<string, 'sure' | 'guess'>;
   flaggedIds: string[];
   totalQuestions: number;
   correctCount: number;
@@ -125,7 +127,12 @@ export interface UserPreferences {
   onboardingComplete: boolean;
   diagnosticComplete: boolean;
   learnerName: string;
+  aiProvider?: 'gemini' | 'openai';
   aiApiKeyPlaceholder?: string;
+  supabaseUrl?: string;
+  supabaseAnonKey?: string;
+  supabaseSyncId?: string;
+  lastSyncedAt?: string;
 }
 
 export interface StudyState {

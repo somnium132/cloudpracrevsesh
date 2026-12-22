@@ -1,0 +1,18 @@
+{
+  "name": "OneNightCloudPrep — AWS CLF-C02",
+  "short_name": "CloudPrep",
+  "description": "Adaptive AWS Certified Cloud Practitioner (CLF-C02) study workspace with mock exams, SM-2 flashcards, and night-before cheat sheet.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0e131b",
+  "theme_color": "#f59e0b",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

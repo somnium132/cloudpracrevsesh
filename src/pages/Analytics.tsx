@@ -1,15 +1,28 @@
 import { Link } from 'react-router-dom';
-import { AlertCircle, TrendingUp } from 'lucide-react';
+import { AlertCircle, HelpCircle, TrendingUp } from 'lucide-react';
 import { DOMAINS, DOMAIN_MAP } from '../data/domains';
 import { useStudy } from '../store/useStudyStore';
 
 export default function Analytics() {
-  const { state, readiness } = useStudy();
+  const { state, readiness, questions, addMissedQuestionsToCards } = useStudy();
   const topRisk = readiness.rankedRisks[0];
   const overallAccuracy =
     state.attempts.length > 0
       ? Math.round((state.attempts.filter((a) => a.correct).length / state.attempts.length) * 100)
       : 0;
+
+  const luckyGuesses = (() => {
+    const seen = new Set<string>();
+    const list: typeof state.attempts = [];
+    for (let i = state.attempts.length - 1; i >= 0; i--) {
+      const a = state.attempts[i];
+      if (a.correct && a.confidence === 'guess' && !seen.has(a.questionId)) {
+        seen.add(a.questionId);
+        list.push(a);
+      }
+    }
+    return list;
+  })();
 
   return (
     <div className="space-y-6">
@@ -174,6 +187,53 @@ export default function Analytics() {
                 })}
               </tbody>
             </table>
+          </div>
+        )}
+      </section>
+
+      {/* Lucky guesses */}
+      <section className="surface rounded-2xl p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <HelpCircle className="w-4 h-4" style={{ color: 'var(--accent)' }} />
+            <h2 className="text-base font-bold text-primary">
+              Lucky guesses ({luckyGuesses.length})
+            </h2>
+          </div>
+          {luckyGuesses.length > 0 && (
+            <button
+              onClick={() => addMissedQuestionsToCards(luckyGuesses.map((g) => g.questionId))}
+              className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-line text-primary hover:border-[var(--accent)]"
+            >
+              Send all to flashcards
+            </button>
+          )}
+        </div>
+
+        {luckyGuesses.length === 0 ? (
+          <p className="text-sm text-secondary">
+            Tag answers as <span className="font-semibold text-primary">Guess</span> during Practice Exams so lucky right answers show up here for review.
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {luckyGuesses.slice(0, 6).map((g) => {
+              const q = questions.find((item) => item.id === g.questionId);
+              if (!q) return null;
+              const d = DOMAIN_MAP[q.domainId];
+              return (
+                <div key={g.questionId} className="surface-raised rounded-xl p-3.5 text-xs sm:text-sm flex items-start justify-between gap-3">
+                  <div>
+                    <span
+                      className="text-[11px] font-semibold px-1.5 py-0.5 rounded mr-2"
+                      style={{ backgroundColor: `${d.color}20`, color: d.color }}
+                    >
+                      {d.code}
+                    </span>
+                    <span className="text-primary">{q.prompt}</span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </section>

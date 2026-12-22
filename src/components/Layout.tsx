@@ -13,6 +13,7 @@ import {
   PanelLeftOpen,
   Settings,
   Sun,
+  Timer,
   Zap,
 } from 'lucide-react';
 import { getDueCards } from '../engine/sm2';
@@ -42,6 +43,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { to: '/learn', label: 'Study library', icon: BookOpen },
     { to: '/exams', label: 'Practice exams', icon: ClipboardCheck },
     { to: '/analytics', label: 'Analytics', icon: BarChart3 },
+    { to: '/speed-match', label: 'Speed match', icon: Timer },
     { to: '/cram', label: 'Cheat sheet', icon: FileText },
   ];
 
