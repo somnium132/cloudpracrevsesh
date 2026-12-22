@@ -189,3 +189,19 @@ html.dark {
   background: var(--border-strong);
   border-radius: 999px;
 }
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+  }
+
+  .surface,
+  .surface-raised {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+}

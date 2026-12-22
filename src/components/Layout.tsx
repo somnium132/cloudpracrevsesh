@@ -4,6 +4,7 @@ import {
   BarChart3,
   BookOpen,
   ClipboardCheck,
+  FileText,
   Flame,
   LayoutDashboard,
   Layers,
@@ -41,6 +42,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { to: '/learn', label: 'Study library', icon: BookOpen },
     { to: '/exams', label: 'Practice exams', icon: ClipboardCheck },
     { to: '/analytics', label: 'Analytics', icon: BarChart3 },
+    { to: '/cram', label: 'Cheat sheet', icon: FileText },
   ];
 
   // Hide chrome slightly less aggressively — keep focus during active session via clean header spacing
@@ -62,7 +64,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen" style={{ backgroundColor: 'var(--bg)' }}>
       {/* Desktop sidebar */}
       <aside
-        className={`hidden md:flex flex-col border-r shrink-0 transition-[width] duration-200 sticky top-0 h-screen ${
+        className={`print:hidden hidden md:flex flex-col border-r shrink-0 transition-[width] duration-200 sticky top-0 h-screen ${
           collapsed ? 'w-[72px]' : 'w-[240px]'
         }`}
         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
@@ -183,7 +185,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <div className="flex-1 min-w-0 flex flex-col pb-20 md:pb-0">
         {/* Compact mobile header */}
         <header
-          className="md:hidden sticky top-0 z-20 flex items-center justify-between h-14 px-4 border-b border-line backdrop-blur-xl"
+          className="print:hidden md:hidden sticky top-0 z-20 flex items-center justify-between h-14 px-4 border-b border-line backdrop-blur-xl"
           style={{ backgroundColor: 'color-mix(in srgb, var(--surface) 82%, transparent)' }}
         >
           <div className="flex items-center gap-2">
@@ -224,7 +226,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Mobile bottom tab bar */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-line grid grid-cols-5 h-16 px-1 backdrop-blur-xl"
+        className="print:hidden md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-line grid grid-cols-5 h-16 px-1 backdrop-blur-xl"
         style={{ backgroundColor: 'color-mix(in srgb, var(--surface) 86%, transparent)' }}
       >
         {[

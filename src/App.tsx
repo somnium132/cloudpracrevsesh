@@ -7,6 +7,7 @@ import Flashcards from './pages/Flashcards';
 import Learn from './pages/Learn';
 import Exams from './pages/Exams';
 import Analytics from './pages/Analytics';
+import CheatSheet from './pages/CheatSheet';
 import Settings from './pages/Settings';
 import { useStudy } from './store/useStudyStore';
 
@@ -23,6 +24,7 @@ export default function App() {
           <Route path="/learn" element={<Learn />} />
           <Route path="/exams" element={<Exams />} />
           <Route path="/analytics" element={<Analytics />} />
+          <Route path="/cram" element={<CheatSheet />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
