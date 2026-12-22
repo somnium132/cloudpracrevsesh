@@ -1,0 +1,191 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-primary: var(--text);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-bright: var(--accent-bright);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-pass: var(--pass);
+  --color-gap: var(--gap);
+}
+
+:root {
+  --bg: #f6f8fb;
+  --surface: #ffffff;
+  --surface-raised: #f0f4f8;
+  --surface-hover: #e8eef5;
+  --border: #dce3ec;
+  --border-strong: #c5d0de;
+  --text: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent: #d97706;
+  --accent-bright: #f59e0b;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --accent-fg: #0e131b;
+  --pass: #059669;
+  --pass-soft: rgba(16, 185, 129, 0.12);
+  --gap: #e11d48;
+  --gap-soft: rgba(244, 63, 94, 0.12);
+  --info: #0284c7;
+  --info-soft: rgba(56, 189, 248, 0.14);
+  --ring-track: #e2e8f0;
+  color-scheme: light;
+}
+
+html.dark {
+  --bg: #0e131b;
+  --surface: #151c27;
+  --surface-raised: #1b2432;
+  --surface-hover: #222d3e;
+  --border: #263244;
+  --border-strong: #36455c;
+  --text: #edf2f7;
+  --text-secondary: #b0becf;
+  --text-muted: #8294ab;
+  --accent: #f59e0b;
+  --accent-bright: #fbbf24;
+  --accent-soft: rgba(245, 158, 11, 0.15);
+  --accent-fg: #0e131b;
+  --pass: #10b981;
+  --pass-soft: rgba(16, 185, 129, 0.14);
+  --gap: #fb7185;
+  --gap-soft: rgba(244, 63, 94, 0.15);
+  --info: #38bdf8;
+  --info-soft: rgba(56, 189, 248, 0.14);
+  --ring-track: #243044;
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg);
+    background-image: radial-gradient(ellipse 80% 50% at 50% -12%, rgba(245, 158, 11, 0.06), transparent 65%);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+    letter-spacing: -0.011em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  a,
+  select,
+  input {
+    outline-color: var(--accent);
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  button:not(:disabled):active {
+    transform: scale(0.985);
+  }
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@layer components {
+  .surface {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  html.dark .surface {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 8px 24px -16px rgba(0, 0, 0, 0.55);
+  }
+
+  .surface-raised {
+    background-color: var(--surface-raised);
+    border: 1px solid var(--border);
+  }
+
+  html.dark .surface-raised {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+  }
+
+  .btn-primary {
+    background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+    color: var(--accent-fg);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 8px 20px -10px rgba(245, 158, 11, 0.55);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.04);
+  }
+
+  .text-primary {
+    color: var(--text);
+  }
+
+  .text-secondary {
+    color: var(--text-secondary);
+  }
+
+  .text-muted {
+    color: var(--text-muted);
+  }
+
+  .border-line {
+    border-color: var(--border);
+  }
+}
+
+/* 3D card flip for flashcards */
+.perspective-1000 {
+  perspective: 1200px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transform-style-3d {
+    transition: none;
+  }
+}
+
+/* Focus-visible polish */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
