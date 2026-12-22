@@ -7,6 +7,7 @@ import { SET2_D1_QUESTIONS } from './set2-d1';
 import { SET2_D2_QUESTIONS } from './set2-d2';
 import { SET2_D3_QUESTIONS } from './set2-d3';
 import { SET2_D4_QUESTIONS } from './set2-d4';
+import { BONUS_QUESTIONS } from './bonus';
 
 const SET1: Question[] = [
   ...D1_QUESTIONS,
@@ -22,4 +23,4 @@ const SET2: Question[] = [
   ...SET2_D4_QUESTIONS,
 ].map((q) => ({ ...q, examSet: 2 as const }));
 
-export const ALL_QUESTIONS: Question[] = [...SET1, ...SET2];
+export const ALL_QUESTIONS: Question[] = [...SET1, ...SET2, ...BONUS_QUESTIONS];
